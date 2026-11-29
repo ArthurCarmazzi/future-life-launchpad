@@ -3,6 +3,7 @@
 import { useEffect } from 'react';
 import { t } from '@/lib/i18n';
 import { WHATSAPP_NUMBER } from '@/lib/site';
+import { trackPixel } from '@/lib/pixel';
 
 const MESSAGE = 'Hi Future Life Launchpad! Please WhatsApp me when the first intake opens in {district} district.';
 
@@ -35,6 +36,7 @@ export default function NotifyForm() {
       const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
       show('Opening WhatsApp. Just press Send.', false);
       // Opened from the click, so mobile browsers allow it; falls back to this tab if blocked
+      trackPixel('Contact', { content_name: 'Notify me on WhatsApp' });
       const win = window.open(url, '_blank');
       if (win) win.opener = null;
       else window.location.href = url;

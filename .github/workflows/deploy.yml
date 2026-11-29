@@ -31,6 +31,8 @@ jobs:
         env:
           # Public Cloudflare Turnstile site key (a repository variable, not a secret)
           NEXT_PUBLIC_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          # Public Meta Pixel ID (a repository variable). Leave unset to build without the pixel.
+          NEXT_PUBLIC_META_PIXEL_ID: ${{ vars.META_PIXEL_ID }}
 
       - name: Deploy
         run: npx wrangler pages deploy out --project-name=future-life-launchpad --branch=main

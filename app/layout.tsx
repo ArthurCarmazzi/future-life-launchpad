@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import './globals.css';
+import MetaPixel from '@/components/MetaPixel';
 import { SITE_URL, pageMeta } from '@/lib/seo';
 
 export const metadata: Metadata = {
@@ -36,6 +37,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         suppressHydrationWarning
       >
         {children}
+        <MetaPixel />
       </body>
     </html>
   );

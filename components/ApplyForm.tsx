@@ -4,6 +4,7 @@ import { useEffect } from 'react';
 import { t } from '@/lib/i18n';
 import { EMAIL_RE, NAME_RE, normalizePitchUrl } from '@/lib/inquiry';
 import { normalizePhone } from '@/lib/phone';
+import { trackPixel, trackPixelCustom } from '@/lib/pixel';
 
 /** Public Cloudflare Turnstile site key, inlined at build time. Without it the widget is skipped. */
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -242,6 +243,8 @@ export default function ApplyForm() {
           setStatus(SERVER_ERRORS[out.error ?? ''] ?? DEFAULT_ERROR);
           return;
         }
+        trackPixel('Lead', { content_name: 'Launchpad registration' });
+        if (contest.checked) trackPixelCustom('ContestOptIn');
         form.hidden = true;
         thanks.hidden = false;
         thanks.focus();
