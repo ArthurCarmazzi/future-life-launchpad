@@ -157,3 +157,14 @@
 
 /* Saved Sinhala/Tamil visitors: hide the English first paint until the translation is applied */
 html[data-i18n-pending] body { visibility: hidden; }
+
+/* Countdown: the seconds card gives a small bounce every tick (switched off for reduced motion) */
+@keyframes cd-tick {
+  0% { transform: translateY(0) scale(1) }
+  35% { transform: translateY(-3px) scale(1.04) }
+  100% { transform: translateY(0) scale(1) }
+}
+@utility cd-tick {
+  animation: cd-tick .45s ease-out;
+  @media (prefers-reduced-motion: reduce) { animation: none }
+}
