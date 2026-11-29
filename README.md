@@ -37,6 +37,7 @@ Settings:
 | `RESEND_API_KEY` | secret | Pages project → Settings → Variables and Secrets |
 | `TURNSTILE_SECRET_KEY` | secret | Pages project → Settings → Variables and Secrets |
 | `TURNSTILE_SITE_KEY` | public | GitHub repo → Settings → Secrets and variables → Actions → **Variables** |
+| `META_PIXEL_ID` | public (optional) | Same place (Variables). The Meta Pixel ID; leave unset and the pixel is not loaded. Sends PageView, Lead (registration) and Contact (Notify me). |
 
 Never commit keys. To run the function locally, copy `dev.vars.example` to `.dev.vars` (git-ignored), then:
 
