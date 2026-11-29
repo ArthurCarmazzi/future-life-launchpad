@@ -1,3 +1,4 @@
+import Countdown from '@/components/Countdown';
 import Enhancer from '@/components/Enhancer';
 import Footer from '@/components/Footer';
 import Nav from '@/components/Nav';
@@ -12,6 +13,7 @@ export default function Home() {
       <Footer />
       <Enhancer />
       <NotifyForm />
+      <Countdown />
     </>
   );
 }
