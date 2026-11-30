@@ -1,4 +1,5 @@
 import type { Lang } from '../../lib/inquiry';
+import { SEGMENTS, type SegmentId } from '../../lib/segments';
 
 export interface Application {
   name: string;
@@ -10,6 +11,10 @@ export interface Application {
   ageRange: string;
   lang: Lang;
   contestOptIn: boolean;
+  /** Which ad landing page the form was submitted from; null for the main /apply/ form. */
+  segment: SegmentId | null;
+  /** utm_content of the ad, if any (e.g. headline-2). */
+  adTag: string;
 }
 
 export interface Mail {
@@ -49,6 +54,7 @@ const LANG_NAME: Record<Lang, string> = { en: 'English', si: 'Sinhala', ta: 'Tam
 /** Email to the Launchpad team (always sent). */
 export function staffEmail(a: Application, from: string, to: string): Mail {
   const wa = `https://wa.me/${a.whatsapp.replace('+', '')}`;
+  const segLabel = a.segment ? SEGMENTS[a.segment].label : 'Main form';
   const rows: Array<[string, string, string]> = [
     ['Name', esc(a.name), a.name],
     ['Phone', `<a href="tel:${esc(a.phone)}" style="color:${NAVY}">${esc(a.phone)}</a>`, a.phone],
@@ -61,6 +67,8 @@ export function staffEmail(a: Application, from: string, to: string): Mail {
     ['District', esc(a.district), a.district],
     ['Pitch', `<a href="${esc(a.pitchUrl)}" style="color:${NAVY}">${esc(a.pitchUrl)}</a>`, a.pitchUrl],
     ['Age range', esc(ageLabel(a.ageRange)), ageLabel(a.ageRange)],
+    ['Form', segLabel, segLabel],
+    ...(a.adTag ? ([['Ad', esc(a.adTag), a.adTag]] as Array<[string, string, string]>) : []),
     ['Language', LANG_NAME[a.lang], LANG_NAME[a.lang]],
     ['Contest entry', a.contestOptIn ? 'Yes (agreed to be contacted about selection)' : 'No', a.contestOptIn ? 'Yes (agreed to be contacted about selection)' : 'No'],
   ];
@@ -96,7 +104,7 @@ ${rows
   return {
     from,
     to,
-    subject: oneLine(`New application: ${a.name} · ${a.district}`),
+    subject: oneLine(`New application${a.segment ? ` [${SEGMENTS[a.segment].label}]` : ''}: ${a.name} · ${a.district}`),
     html,
     text,
     ...(a.email ? { reply_to: a.email } : {}),
