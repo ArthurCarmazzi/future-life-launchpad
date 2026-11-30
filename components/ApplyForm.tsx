@@ -116,6 +116,21 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
       cleanups.push(() => el.removeEventListener(ev, fn));
     };
 
+    const trackingPath = segment ? `/apply/${segment}/` : '/apply/';
+    const trackingParams = { content_name: 'Launchpad registration', ...(segment ? { segment } : {}) };
+    let started = false;
+    let submitted = false;
+    on(form, 'change', () => {
+      if (started || submitted) return;
+      started = true;
+      trackPixelCustom('FormStarted', trackingParams, trackingPath);
+    });
+    on(form, 'input', () => {
+      if (started || submitted) return;
+      started = true;
+      trackPixelCustom('FormStarted', trackingParams, trackingPath);
+    });
+
     // Validate when leaving a field; once an error is showing, re-check as the user types
     const wire = (field: string, els: HTMLElement[]) =>
       els.forEach((el) => {
@@ -194,6 +209,7 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
 
     on(form, 'submit', async (e) => {
       e.preventDefault();
+      if (submitted || submit.disabled) return;
       setStatus(null);
       let firstBad: string | null = null;
       fields.forEach((f) => {
@@ -240,14 +256,15 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
             turnstileToken: token,
           }),
         });
-        if (!res.ok) {
-          const out = (await res.json().catch(() => ({}))) as { error?: string };
+        const out = (await res.json().catch(() => ({}))) as { ok?: boolean; error?: string };
+        if (!res.ok || out.ok !== true) {
           resetCheck();
           setStatus(SERVER_ERRORS[out.error ?? ''] ?? DEFAULT_ERROR);
           return;
         }
-        trackPixel('Lead', { content_name: 'Launchpad registration', ...(segment ? { segment } : {}) });
-        if (contest.checked) trackPixelCustom('ContestOptIn');
+        submitted = true;
+        trackPixel('Lead', trackingParams, trackingPath);
+        if (contest.checked) trackPixelCustom('ContestOptIn', trackingParams, trackingPath);
         form.hidden = true;
         thanks.hidden = false;
         thanks.focus();
