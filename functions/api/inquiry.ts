@@ -1,4 +1,5 @@
 import { AGE_RANGES, DISTRICTS, EMAIL_RE, LANGS, MAX_EMAIL_LENGTH, NAME_RE, normalizePitchUrl, type Lang } from '../../lib/inquiry';
+import { SEGMENT_IDS, cleanAdTag, type SegmentId } from '../../lib/segments';
 import { normalizePhone } from '../../lib/phone';
 import { autoReply, staffEmail, type Application, type Mail } from '../_lib/emails';
 
@@ -71,10 +72,13 @@ function validate(body: Record<string, unknown>): { ok: true; data: Application 
 
   const lang = (LANGS as readonly string[]).includes(asString(body.lang)) ? (asString(body.lang) as Lang) : 'en';
 
+  const segment = (SEGMENT_IDS as string[]).includes(asString(body.segment)) ? (asString(body.segment) as SegmentId) : null;
+  const adTag = cleanAdTag(body.adTag);
+
   if (bad.length || !phone || !whatsapp || !pitchUrl) return { ok: false, fields: bad };
   return {
     ok: true,
-    data: { name, phone, whatsapp, email, district, pitchUrl, ageRange, lang, contestOptIn: body.contestOptIn === true },
+    data: { name, phone, whatsapp, email, district, pitchUrl, ageRange, lang, contestOptIn: body.contestOptIn === true, segment, adTag },
   };
 }
 

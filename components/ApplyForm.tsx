@@ -5,6 +5,7 @@ import { t } from '@/lib/i18n';
 import { EMAIL_RE, NAME_RE, normalizePitchUrl } from '@/lib/inquiry';
 import { normalizePhone } from '@/lib/phone';
 import { trackPixel, trackPixelCustom } from '@/lib/pixel';
+import { cleanAdTag, type SegmentId } from '@/lib/segments';
 
 /** Public Cloudflare Turnstile site key, inlined at build time. Without it the widget is skipped. */
 const SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -56,7 +57,7 @@ const SERVER_ERRORS: Record<string, string> = {
 const DEFAULT_ERROR = "Sorry, we couldn't send your application. Please try again in a moment.";
 
 /** Validation + submission for the inquiry form on /apply. */
-export default function ApplyForm() {
+export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
   useEffect(() => {
     const form = document.getElementById('applyForm') as HTMLFormElement | null;
     if (!form) return;
@@ -234,6 +235,8 @@ export default function ApplyForm() {
             ageRange: ageInputs.find((i) => i.checked)?.value,
             lang: document.documentElement.lang || 'en',
             contestOptIn: contest.checked,
+            segment,
+            adTag: cleanAdTag(new URLSearchParams(window.location.search).get('utm_content')),
             turnstileToken: token,
           }),
         });
@@ -243,7 +246,7 @@ export default function ApplyForm() {
           setStatus(SERVER_ERRORS[out.error ?? ''] ?? DEFAULT_ERROR);
           return;
         }
-        trackPixel('Lead', { content_name: 'Launchpad registration' });
+        trackPixel('Lead', { content_name: 'Launchpad registration', ...(segment ? { segment } : {}) });
         if (contest.checked) trackPixelCustom('ContestOptIn');
         form.hidden = true;
         thanks.hidden = false;
@@ -259,7 +262,7 @@ export default function ApplyForm() {
     });
 
     return () => cleanups.forEach((fn) => fn());
-  }, []);
+  }, [segment]);
 
   return null;
 }
