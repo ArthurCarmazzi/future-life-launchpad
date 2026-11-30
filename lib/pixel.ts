@@ -27,7 +27,7 @@ function initialize(id: string): Fbq | undefined {
   const w = window as PixelWindow;
   if (!w.fbq) {
     const q: Fbq = (...args) => {
-      if (q.callMethod) q.callMethod.apply(q, args);
+      if (q.callMethod) q.callMethod(...args);
       else q.queue?.push(args);
     };
     q.queue = [];
