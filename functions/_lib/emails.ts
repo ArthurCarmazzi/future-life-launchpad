@@ -1,4 +1,5 @@
 import type { Lang } from '../../lib/inquiry';
+import { WHATSAPP_GROUP_URL } from '../../lib/site';
 import { SEGMENTS, type SegmentId } from '../../lib/segments';
 
 export interface Application {
@@ -10,7 +11,10 @@ export interface Application {
   pitchUrl: string;
   ageRange: string;
   lang: Lang;
-  contestOptIn: boolean;
+  /** "Are you trading now?" */
+  tradingNow: boolean;
+  /** "What would Rs 200,000 buy?" */
+  wouldBuy: string;
   /** Which ad landing page the form was submitted from; null for the main /apply/ form. */
   segment: SegmentId | null;
   /** utm_content of the ad, if any (e.g. headline-2). */
@@ -70,7 +74,9 @@ export function staffEmail(a: Application, from: string, to: string): Mail {
     ['Form', segLabel, segLabel],
     ...(a.adTag ? ([['Ad', esc(a.adTag), a.adTag]] as Array<[string, string, string]>) : []),
     ['Language', LANG_NAME[a.lang], LANG_NAME[a.lang]],
-    ['Contest entry', a.contestOptIn ? 'Yes (agreed to be contacted about selection)' : 'No', a.contestOptIn ? 'Yes (agreed to be contacted about selection)' : 'No'],
+    ['Trading now', a.tradingNow ? 'Yes' : 'Not yet', a.tradingNow ? 'Yes' : 'Not yet'],
+    ['Rs 200,000 would buy', esc(a.wouldBuy), a.wouldBuy],
+    ['Rules and reshare', 'Agreed (contest rules; video and name may be shared in the campaign)', 'Agreed (contest rules; video and name may be shared in the campaign)'],
   ];
 
   const how = a.email
@@ -104,7 +110,7 @@ ${rows
   return {
     from,
     to,
-    subject: oneLine(`New application${a.segment ? ` [${SEGMENTS[a.segment].label}]` : ''}: ${a.name} · ${a.district}`),
+    subject: oneLine(`New contest entry${a.segment ? ` [${SEGMENTS[a.segment].label}]` : ''}: ${a.name} · ${a.district}`),
     html,
     text,
     ...(a.email ? { reply_to: a.email } : {}),
@@ -122,38 +128,44 @@ interface ReplyCopy {
 // Sinhala and Tamil are drafts: have a native speaker review them before relying on them.
 const REPLY: Record<Lang, ReplyCopy> = {
   en: {
-    subject: 'We received your Launchpad application',
+    subject: 'Entry received: #FutureLifeFounders',
     hello: (n) => `Hi ${n},`,
     lines: [
-      'Thank you for applying to Future Life Launchpad. We have received your application.',
-      'Our team will contact you by phone or WhatsApp when your district opens.',
+      'Entry received. Thank you for entering the #FutureLifeFounders competition.',
+      'Joining the official WhatsApp group is required. Winners are announced there first.',
       'This is an automatic message from an address that does not accept emails. If you want to add anything, write to us at {contact}.',
     ],
     sign: 'Future Life Launchpad',
     tagline: 'Empowering People · Building Futures',
   },
   si: {
-    subject: 'ඔබේ Launchpad අයදුම්පත අපට ලැබුණා',
+    subject: 'ඇතුළත් කිරීම ලැබුණා: #FutureLifeFounders',
     hello: (n) => `ආයුබෝවන් ${n},`,
     lines: [
-      'Future Life Launchpad සඳහා අයදුම් කළ ඔබට ස්තූතියි. ඔබේ අයදුම්පත අපට ලැබී ඇත.',
-      'ඔබේ දිස්ත්‍රික්කය විවෘත වූ විට අපගේ කණ්ඩායම දුරකථනයෙන් හෝ WhatsApp මගින් ඔබව සම්බන්ධ කරගනු ඇත.',
+      'ඇතුළත් කිරීම ලැබුණා. #FutureLifeFounders තරගයට ඇතුළත් වූ ඔබට ස්තූතියි.',
+      'නිල WhatsApp සමූහයට සම්බන්ධ වීම අනිවාර්යයි. ජයග්‍රාහකයන් මුලින්ම නිවේදනය කරන්නේ එහිදීය.',
       'මෙය ඊමේල් පණිවිඩ භාර නොගන්නා ලිපිනයකින් එවූ ස්වයංක්‍රීය පණිවිඩයකි. යමක් එකතු කිරීමට අවශ්‍ය නම්, {contact} වෙත ලියන්න.',
     ],
     sign: 'Future Life Launchpad',
     tagline: 'ජනතාව සවිබල ගැන්වීම · අනාගතය ගොඩනැගීම',
   },
   ta: {
-    subject: 'உங்கள் Launchpad விண்ணப்பம் எங்களுக்குக் கிடைத்தது',
+    subject: 'பங்கேற்பு கிடைத்தது: #FutureLifeFounders',
     hello: (n) => `வணக்கம் ${n},`,
     lines: [
-      'Future Life Launchpad-க்கு விண்ணப்பித்ததற்கு நன்றி. உங்கள் விண்ணப்பம் எங்களுக்குக் கிடைத்துள்ளது.',
-      'உங்கள் மாவட்டம் திறக்கும்போது எங்கள் குழு தொலைபேசி அல்லது WhatsApp மூலம் உங்களைத் தொடர்புகொள்ளும்.',
+      'பங்கேற்பு கிடைத்தது. #FutureLifeFounders போட்டியில் பங்கேற்றதற்கு நன்றி.',
+      'அதிகாரப்பூர்வ WhatsApp குழுவில் இணைவது கட்டாயம். வெற்றியாளர்கள் முதலில் அங்கேயே அறிவிக்கப்படுவர்.',
       'இது மின்னஞ்சல்களை ஏற்காத முகவரியிலிருந்து அனுப்பப்பட்ட தானியங்கி செய்தி. எதையாவது சேர்க்க விரும்பினால், {contact} என்ற முகவரிக்கு எழுதவும்.',
     ],
     sign: 'Future Life Launchpad',
     tagline: 'மக்களை வலுப்படுத்துதல் · எதிர்காலத்தைக் கட்டியெழுப்புதல்',
   },
+};
+
+const JOIN_LABEL: Record<Lang, string> = {
+  en: 'Join the official WhatsApp group',
+  si: 'නිල WhatsApp සමූහයට සම්බන්ධ වන්න',
+  ta: 'அதிகாரப்பூர்வ WhatsApp குழுவில் இணையுங்கள்',
 };
 
 /** Automatic reply to the applicant (only when they gave an email). Replies go to the Launchpad mailbox. */
@@ -163,16 +175,24 @@ export function autoReply(a: Application, from: string, replyTo: string): Mail |
   // "{contact}" becomes the team mailbox (the bare address, without any display name)
   const contact = (/<([^>]+)>/.exec(replyTo)?.[1] ?? replyTo).trim();
   const c = { ...base, lines: base.lines.map((l) => l.replace('{contact}', contact)) };
+  const joinLabel = JOIN_LABEL[a.lang];
+  const joinHtml = WHATSAPP_GROUP_URL
+    ? `<p style="margin:0 0 18px"><a href="${esc(WHATSAPP_GROUP_URL)}" style="display:inline-block;background:${ORANGE};color:${NAVY};font-weight:bold;text-decoration:none;padding:12px 22px;border-radius:999px">${esc(joinLabel)}</a></p>`
+    : '';
   const html = `<!doctype html><html><body style="margin:0;background:#f4f6fc;font-family:Arial,Helvetica,'Noto Sans Sinhala','Noto Sans Tamil',sans-serif;color:${INK}">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f6fc;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border:1px solid ${LINE};border-radius:16px">
 <tr><td style="padding:22px 26px;border-bottom:4px solid ${ORANGE};font-size:20px;font-weight:bold;color:${NAVY}">Future Life Launchpad</td></tr>
 <tr><td style="padding:24px 26px 8px;font-size:16px;line-height:1.6">
 <p style="margin:0 0 14px;font-weight:bold">${esc(c.hello(a.name))}</p>
-${c.lines.map((l) => `<p style="margin:0 0 14px">${esc(l)}</p>`).join('\n')}
+${c.lines.slice(0, 2).map((l) => `<p style="margin:0 0 14px">${esc(l)}</p>`).join('\n')}
+${joinHtml}
+${c.lines.slice(2).map((l) => `<p style="margin:0 0 14px">${esc(l)}</p>`).join('\n')}
 </td></tr>
 <tr><td style="padding:8px 26px 26px;font-size:14px;color:${MUTE};line-height:1.5"><strong style="color:${NAVY}">${esc(c.sign)}</strong><br>${esc(c.tagline)}</td></tr>
 </table></td></tr></table></body></html>`;
-  const text = [c.hello(a.name), '', ...c.lines.flatMap((l) => [l, '']), c.sign, c.tagline].join('\n');
+  const textLines = c.lines.flatMap((l) => [l, '']);
+  if (WHATSAPP_GROUP_URL) textLines.splice(4, 0, `${joinLabel}: ${WHATSAPP_GROUP_URL}`, '');
+  const text = [c.hello(a.name), '', ...textLines, c.sign, c.tagline].join('\n');
   return { from, to: a.email, subject: c.subject, html, text, reply_to: replyTo };
 }
