@@ -6,4 +6,4 @@ export const WHATSAPP_NUMBER = '94704760825';
  * Shown on the "Entry received" screen and put in the automatic reply email. Leave '' until the link exists:
  * the join button is then simply not shown.
  */
-export const WHATSAPP_GROUP_URL = '';
+export const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/DoKz9OMbFOxE6PXSUNoE6t';
