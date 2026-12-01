@@ -906,5 +906,25 @@
  "Ten prizes of Rs 200,000, judged at the final. Enter with a 30-second pitch.": {
   "si": "රු. 200,000 ක ත්‍යාග දහයක්, අවසන් තරගයේදී විනිසුරුවන් විසින් තීරණය කෙරේ. තත්පර 30ක පිටුවකින් සහභාගී වන්න.",
   "ta": "ரூ. 200,000 மதிப்பிலான பத்து பரிசுகள், இறுதிப் போட்டியில் நடுவர்களால் தீர்மானிக்கப்படும். 30 விநாடி அறிமுகக் காணொளியுடன் பங்கேற்கவும்."
- }
+ },
+  "Hi! I have successfully submitted my Future Life Launchpad application. I'm looking forward to joining the Launchpad WhatsApp group. Please let me know the next steps. Thank you!": {
+    "si": "ආයුබෝවන්! මම Future Life Launchpad අයදුම්පත සාර්ථකව ඉදිරිපත් කළෙමි. Launchpad WhatsApp සමූහයට එක් වීමට බලාපොරොත්තු වෙමි. කරුණාකර ඊළඟ පියවර පිළිබඳව දැනුම් දෙන්න. ස්තූතියි!",
+    "ta": "வணக்கம்! எனது Future Life Launchpad விண்ணப்பத்தை வெற்றிகரமாகச் சமர்ப்பித்துள்ளேன். Launchpad WhatsApp குழுவில் இணைய ஆவலுடன் காத்திருக்கிறேன். அடுத்த படிகள் குறித்து தெரிவிக்கவும். நன்றி!"
+  },
+  "Redirecting to WhatsApp in {seconds} seconds...": {
+    "si": "තත්පර {seconds}කින් WhatsApp වෙත යොමු කෙරේ...",
+    "ta": "{seconds} வினாடிகளில் WhatsApp-க்கு அழைத்துச் செல்லப்படுவீர்கள்..."
+  },
+  "If WhatsApp does not open, use the button below.": {
+    "si": "WhatsApp විවෘත නොවන්නේ නම් පහත බොත්තම භාවිත කරන්න.",
+    "ta": "WhatsApp திறக்கவில்லை என்றால் கீழே உள்ள பொத்தானைப் பயன்படுத்தவும்."
+  },
+  "Complete your next step by contacting our team on WhatsApp.": {
+    "si": "ඊළඟ පියවර සම්පූර්ණ කිරීමට WhatsApp හරහා අපගේ කණ්ඩායම අමතන්න.",
+    "ta": "அடுத்த படியை நிறைவு செய்ய WhatsApp மூலம் எங்கள் குழுவைத் தொடர்புகொள்ளுங்கள்."
+  },
+  "Continue to WhatsApp": {
+    "si": "WhatsApp වෙත යන්න",
+    "ta": "WhatsApp-க்கு செல்லுங்கள்"
+  }
 }
