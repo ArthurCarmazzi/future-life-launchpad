@@ -7,9 +7,9 @@ import { readContent } from '@/lib/content';
 import { pageMeta } from '@/lib/seo';
 
 export const metadata: Metadata = pageMeta({
-  title: 'Register free | Future Life Launchpad',
+  title: 'Enter the #FutureLifeFounders competition | Future Life Launchpad',
   description:
-    'Register for the free, mentor-led 8-week Future Life Launchpad programme. Two minutes, in your language.',
+    'Win Rs 200,000 for your business. Film a 30-second pitch, post it publicly and enter the #FutureLifeFounders competition. Entries close 17 December 2026.',
   path: '/apply/',
 });
 

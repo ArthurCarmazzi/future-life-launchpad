@@ -15,12 +15,15 @@ export const NAME_RE = /^[\p{L}\p{M}][\p{L}\p{M}\s.'’-]{1,79}$/u;
 export const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 export const MAX_EMAIL_LENGTH = 120;
 
-// ---- Pitch link: a video or post on YouTube, Facebook or Instagram
-const PITCH_HOSTS = ['youtube.com', 'youtu.be', 'facebook.com', 'fb.watch', 'fb.com', 'instagram.com', 'instagr.am'];
+// ---- Pitch link: a video or post on YouTube or Facebook
+const PITCH_HOSTS = ['youtube.com', 'youtu.be', 'facebook.com', 'fb.watch', 'fb.com'];
 export const MAX_PITCH_URL_LENGTH = 300;
+/** "What would Rs 200,000 buy?" answer length. */
+export const MIN_WOULD_BUY = 10;
+export const MAX_WOULD_BUY = 300;
 
 /**
- * Returns a clean https/http link to YouTube, Facebook or Instagram, or null.
+ * Returns a clean https/http link to YouTube or Facebook, or null.
  * A missing "https://" is added; other websites, other schemes (javascript:, data:) and links that carry a
  * username or password are rejected. Used by the form and, again, by the server.
  */

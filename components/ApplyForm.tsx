@@ -5,6 +5,8 @@ import { t } from '@/lib/i18n';
 import { EMAIL_RE, NAME_RE, normalizePitchUrl } from '@/lib/inquiry';
 import { normalizePhone } from '@/lib/phone';
 import { trackPixel, trackPixelCustom } from '@/lib/pixel';
+import { MIN_WOULD_BUY as MIN_SPEND } from '@/lib/inquiry';
+import { WHATSAPP_GROUP_URL } from '@/lib/site';
 import { cleanAdTag, type SegmentId } from '@/lib/segments';
 
 /** Public Cloudflare Turnstile site key, inlined at build time. Without it the widget is skipped. */
@@ -70,11 +72,13 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
     const email = $<HTMLInputElement>('f-email');
     const district = $<HTMLSelectElement>('f-district');
     const pitch = $<HTMLInputElement>('f-pitch');
-    const contest = $<HTMLInputElement>('f-contest');
+    const spend = $<HTMLTextAreaElement>('f-spend');
+    const rules = $<HTMLInputElement>('f-rules');
     const submit = $<HTMLButtonElement>('applySubmit');
     const status = $<HTMLElement>('applyStatus');
     const thanks = $<HTMLElement>('applyThanks');
     const ageInputs = [...form.querySelectorAll<HTMLInputElement>('input[name="age"]')];
+    const tradingInputs = [...form.querySelectorAll<HTMLInputElement>('input[name="trading"]')];
     const honeypot = form.querySelector<HTMLInputElement>('input[name="website"]');
 
     const focusTargets: Record<string, HTMLElement> = {
@@ -85,6 +89,9 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
       district,
       pitch,
       age: ageInputs[0],
+      trading: tradingInputs[0],
+      spend,
+      rules,
     };
 
     // Errors are stored by their English key so they can be re-translated on language change
@@ -96,7 +103,7 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
       else delete keys[field];
       out.textContent = key ? t(key) : '';
       box?.classList.toggle('invalid', Boolean(key));
-      box?.querySelector('input,select')?.setAttribute('aria-invalid', String(Boolean(key)));
+      box?.querySelector('input,select,textarea')?.setAttribute('aria-invalid', String(Boolean(key)));
     };
 
     const check: Record<string, () => string | null> = {
@@ -105,8 +112,11 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
       whatsapp: () => (normalizePhone(wa.value) ? null : 'Enter a valid WhatsApp number, like 077 123 4567.'),
       email: () => (!email.value.trim() || EMAIL_RE.test(email.value.trim()) ? null : 'Enter a valid email address, like name@example.com.'),
       district: () => (district.value ? null : 'Please choose your district.'),
-      pitch: () => (normalizePitchUrl(pitch.value) ? null : 'Enter a link to your pitch on YouTube, Facebook or Instagram.'),
+      pitch: () => (normalizePitchUrl(pitch.value) ? null : 'Enter a link to your public pitch on YouTube or Facebook.'),
       age: () => (ageInputs.some((i) => i.checked) ? null : 'Please choose your age range.'),
+      trading: () => (tradingInputs.some((i) => i.checked) ? null : 'Please choose Yes or Not yet.'),
+      spend: () => (spend.value.trim().length >= MIN_SPEND ? null : 'Tell us in a sentence or two what Rs 200,000 would buy.'),
+      rules: () => (rules.checked ? null : 'Please tick the box to agree to the contest rules.'),
     };
     const fields = Object.keys(check);
 
@@ -149,6 +159,11 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
     wire('district', [district]);
     wire('pitch', [pitch]);
     wire('age', ageInputs);
+    wire('trading', tradingInputs);
+    wire('spend', [spend]);
+    on(rules, 'change', () => {
+      if (keys.rules) showError('rules', check.rules());
+    });
 
     // "Same as phone number"
     const syncSame = () => {
@@ -250,7 +265,9 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
             pitchUrl: normalizePitchUrl(pitch.value),
             ageRange: ageInputs.find((i) => i.checked)?.value,
             lang: document.documentElement.lang || 'en',
-            contestOptIn: contest.checked,
+            tradingNow: tradingInputs.find((i) => i.checked)?.value,
+            wouldBuy: spend.value.trim(),
+            rulesAgreed: rules.checked,
             segment,
             adTag: cleanAdTag(new URLSearchParams(window.location.search).get('utm_content')),
             turnstileToken: token,
@@ -264,7 +281,11 @@ export default function ApplyForm({ segment }: { segment?: SegmentId } = {}) {
         }
         submitted = true;
         trackPixel('Lead', trackingParams, trackingPath);
-        if (contest.checked) trackPixelCustom('ContestOptIn', trackingParams, trackingPath);
+        const group = document.getElementById('groupLink') as HTMLAnchorElement | null;
+        if (group && WHATSAPP_GROUP_URL) {
+          group.href = WHATSAPP_GROUP_URL;
+          group.hidden = false;
+        }
         form.hidden = true;
         thanks.hidden = false;
         thanks.focus();

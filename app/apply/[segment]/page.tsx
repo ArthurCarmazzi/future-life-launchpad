@@ -23,9 +23,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!s) return {};
   return {
     ...pageMeta({
-      title: `Register free | ${s.label} | Future Life Launchpad`,
+      title: `Enter the #FutureLifeFounders competition | ${s.label} | Future Life Launchpad`,
       description:
-        'Register for the free, mentor-led 8-week Future Life Launchpad programme. Two minutes, in your language.',
+        'Win Rs 200,000 for your business. Film a 30-second pitch, post it publicly and enter the #FutureLifeFounders competition. Entries close 17 December 2026.',
       path: '/apply/',
     }),
     // Campaign landing pages are for ads only: keep them out of search results.

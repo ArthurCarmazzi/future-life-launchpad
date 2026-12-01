@@ -1,4 +1,4 @@
-import { AGE_RANGES, DISTRICTS, EMAIL_RE, LANGS, MAX_EMAIL_LENGTH, NAME_RE, normalizePitchUrl, type Lang } from '../../lib/inquiry';
+import { AGE_RANGES, DISTRICTS, EMAIL_RE, LANGS, MAX_EMAIL_LENGTH, MAX_WOULD_BUY, MIN_WOULD_BUY, NAME_RE, normalizePitchUrl, type Lang } from '../../lib/inquiry';
 import { SEGMENT_IDS, cleanAdTag, type SegmentId } from '../../lib/segments';
 import { normalizePhone } from '../../lib/phone';
 import { autoReply, staffEmail, type Application, type Mail } from '../_lib/emails';
@@ -70,6 +70,16 @@ function validate(body: Record<string, unknown>): { ok: true; data: Application 
   const ageRange = asString(body.ageRange);
   if (!(AGE_RANGES as readonly string[]).includes(ageRange)) bad.push('ageRange');
 
+  const tradingNow = asString(body.tradingNow);
+  if (tradingNow !== 'yes' && tradingNow !== 'no') bad.push('tradingNow');
+
+  // One short free-text answer: control characters (line breaks, tabs) become spaces, then trimmed
+  const wouldBuy = asString(body.wouldBuy).replace(/[\u0000-\u001f\u007f\u2028\u2029]+/g, ' ').replace(/ {2,}/g, ' ').trim();
+  if (wouldBuy.length < MIN_WOULD_BUY || wouldBuy.length > MAX_WOULD_BUY) bad.push('wouldBuy');
+
+  // Entering the contest means agreeing to the rules and to the video/name being reshared
+  if (body.rulesAgreed !== true) bad.push('rulesAgreed');
+
   const lang = (LANGS as readonly string[]).includes(asString(body.lang)) ? (asString(body.lang) as Lang) : 'en';
 
   const segment = (SEGMENT_IDS as string[]).includes(asString(body.segment)) ? (asString(body.segment) as SegmentId) : null;
@@ -78,7 +88,7 @@ function validate(body: Record<string, unknown>): { ok: true; data: Application 
   if (bad.length || !phone || !whatsapp || !pitchUrl) return { ok: false, fields: bad };
   return {
     ok: true,
-    data: { name, phone, whatsapp, email, district, pitchUrl, ageRange, lang, contestOptIn: body.contestOptIn === true, segment, adTag },
+    data: { name, phone, whatsapp, email, district, pitchUrl, ageRange, lang, tradingNow: tradingNow === 'yes', wouldBuy, segment, adTag },
   };
 }
 
