@@ -55,7 +55,7 @@ export default function Enhancer() {
     });
 
     // Placeholders (form fields) are translated the same way, keyed by their English text
-    const phEls = [...document.querySelectorAll<HTMLInputElement>('input[placeholder]')].map((e) => {
+    const phEls = [...document.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input[placeholder], textarea[placeholder]')].map((e) => {
       e.dataset.ph ??= e.placeholder;
       return e;
     });
