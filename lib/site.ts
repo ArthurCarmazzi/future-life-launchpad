@@ -7,3 +7,6 @@ export const WHATSAPP_NUMBER = '94704760825';
  * the join button is then simply not shown.
  */
 export const WHATSAPP_GROUP_URL = 'https://chat.whatsapp.com/DoKz9OMbFOxE6PXSUNoE6t';
+
+/** Direct WhatsApp contact for completed applications (not the group invite). */
+export const WHATSAPP_REGISTRATION_NUMBER = '94707399443';
